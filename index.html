@@ -1,1 +1,193 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Müzik Çalar</title>
+    <style>
+        /* Ekranı tam ortalama ayarları */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
+        body {
+            background-color: #121212; /* Spotify tarzı koyu tema */
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh; /* Tam ekran yüksekliği */
+            padding: 20px;
+        }
+
+        .player-card {
+            background-color: #181818;
+            width: 100%;
+            max-width: 450px;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.7);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            color: #1DB954; /* Yeşil vurgu */
+            margin-bottom: 10px;
+        }
+
+        #status-text {
+            font-size: 14px;
+            color: #b3b3b3;
+        }
+
+        /* Ses Oynatıcı Stili */
+        audio {
+            width: 100%;
+            margin-bottom: 25px;
+            filter: invert(100%) hue-rotate(180deg) brightness(1.5); /* Koyu tema uyumu */
+        }
+
+        /* Şarkı Listesi Stili */
+        .playlist {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .track {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            background-color: transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            border-bottom: 1px solid #282828;
+        }
+
+        .track:hover {
+            background-color: #282828;
+        }
+
+        .track-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .track-title {
+            font-size: 16px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .track-artist {
+            font-size: 13px;
+            color: #b3b3b3;
+        }
+
+        .check-icon {
+            color: #1DB954;
+            font-weight: bold;
+        }
+
+        /* Çalınan şarkıyı vurgulama */
+        .active-track {
+            background-color: #333 !important;
+        }
+
+        .active-track .track-title {
+            color: #1DB954;
+        }
+    </style>
+</head>
+<body>
+
+<div class="player-card">
+    <div class="header">
+        <h1>MÜZİK LİSTESİ</h1>
+        <p id="status-text">Dinlemek için bir şarkıya tıkla</p>
+    </div>
+
+    <audio id="main-player" controls></audio>
+
+    <div class="playlist">
+        <div class="track" onclick="playMusic('uyuyamadin-dimi.mp3', 'UYUYAMADIN DİMİ?', this)">
+            <div class="track-info">
+                <span class="track-title">UYUYAMADIN DİMİ?</span>
+                <span class="track-artist">Poizi</span>
+            </div>
+            <span class="check-icon">✓</span>
+        </div>
+
+        <div class="track" onclick="playMusic('pare-pare.mp3', 'PARE PARE', this)">
+            <div class="track-info">
+                <span class="track-title">PARE PARE</span>
+                <span class="track-artist">Poizi</span>
+            </div>
+            <span class="check-icon">✓</span>
+        </div>
+
+        <div class="track" onclick="playMusic('zaten.mp3', 'ZATEN', this)">
+            <div class="track-info">
+                <span class="track-title">ZATEN</span>
+                <span class="track-artist">Poizi</span>
+            </div>
+            <span class="check-icon">✓</span>
+        </div>
+
+        <div class="track" onclick="playMusic('onca-yil.mp3', 'ONCA YIL', this)">
+            <div class="track-info">
+                <span class="track-title">ONCA YIL</span>
+                <span class="track-artist">Poizi, Sillage</span>
+            </div>
+            <span class="check-icon">✓</span>
+        </div>
+
+        <div class="track" onclick="playMusic('bir-kez-daha.mp3', 'BİR KEZ DAHA', this)">
+            <div class="track-info">
+                <span class="track-title">BİR KEZ DAHA</span>
+                <span class="track-artist">Poizi</span>
+            </div>
+            <span class="check-icon">✓</span>
+        </div>
+
+        <div class="track" onclick="playMusic('aklim-ermiyor.mp3', 'AKLIM ERMİYOR', this)">
+            <div class="track-info">
+                <span class="track-title" style="color: #1DB954;">AKLIM ERMİYOR</span>
+                <span class="track-artist">Poizi</span>
+            </div>
+            <span class="check-icon">✓</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    const player = document.getElementById('main-player');
+    const statusText = document.getElementById('status-text');
+
+    function playMusic(file, title, element) {
+        // Çalan şarkıyı değiştir
+        player.src = file;
+        player.play();
+
+        // Başlığı güncelle
+        statusText.innerText = "Şu an çalıyor: " + title;
+
+        // Seçili görsel efekti güncelle
+        const allTracks = document.querySelectorAll('.track');
+        allTracks.forEach(t => t.classList.remove('active-track'));
+        element.classList.add('active-track');
+    }
+</script>
+
+</body>
+</html>
