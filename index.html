@@ -3,191 +3,144 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Müzik Çalar</title>
+    <title>VOID</title>
     <style>
-        /* Ekranı tam ortalama ayarları */
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
         }
 
-        body {
-            background-color: #121212; /* Spotify tarzı koyu tema */
-            color: #ffffff;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        html, body {
+            width: 100%;
+            height: 100%;
+            background-color: #050507;
+            color: #f4f4f6;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            overflow: hidden;
+        }
+
+        /* GİRİŞ EKRANI */
+        #gate {
+            position: fixed;
+            inset: 0;
+            z-index: 20;
             display: flex;
             justify-content: center;
             align-items: center;
-            min-height: 100vh; /* Tam ekran yüksekliği */
-            padding: 20px;
+            background: radial-gradient(circle at center, #111116 0%, #050507 75%);
+            transition: opacity 0.5s ease, visibility 0.5s ease;
         }
 
-        .player-card {
-            background-color: #181818;
-            width: 100%;
-            max-width: 450px;
-            border-radius: 15px;
-            padding: 25px;
-            box-shadow: 0 15px 35px rgba(0,0,0,0.7);
+        #gate.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
         }
 
-        .header {
-            text-align: center;
-            margin-bottom: 25px;
-        }
-
-        .header h1 {
-            font-size: 24px;
-            color: #1DB954; /* Yeşil vurgu */
-            margin-bottom: 10px;
-        }
-
-        #status-text {
-            font-size: 14px;
-            color: #b3b3b3;
-        }
-
-        /* Ses Oynatıcı Stili */
-        audio {
-            width: 100%;
-            margin-bottom: 25px;
-            filter: invert(100%) hue-rotate(180deg) brightness(1.5); /* Koyu tema uyumu */
-        }
-
-        /* Şarkı Listesi Stili */
-        .playlist {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .track {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 12px 15px;
-            background-color: transparent;
-            border-radius: 8px;
+        #enter-btn {
+            background: linear-gradient(145deg, #16161d, #0c0c10);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            padding: 16px 38px;
+            border-radius: 999px;
+            font-size: 1.05rem;
+            letter-spacing: 1.5px;
             cursor: pointer;
-            transition: background 0.3s ease;
-            border-bottom: 1px solid #282828;
+            box-shadow:
+                0 12px 30px rgba(0, 0, 0, 0.75),
+                inset 0 1px 1px rgba(255, 255, 255, 0.16);
+            transition: transform 0.2s ease, border-color 0.25s ease, box-shadow 0.25s ease;
         }
 
-        .track:hover {
-            background-color: #282828;
+        #enter-btn:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255, 255, 255, 0.35);
+            box-shadow:
+                0 16px 36px rgba(0, 0, 0, 0.85),
+                0 0 24px rgba(255, 255, 255, 0.08),
+                inset 0 1px 1px rgba(255, 255, 255, 0.25);
         }
 
-        .track-info {
+        #enter-btn:active {
+            transform: translateY(1px) scale(0.98);
+        }
+
+        /* ANA EKRAN (ORTADA YUVARLAK VOID.JPG) */
+        #stage {
+            width: 100%;
+            height: 100%;
             display: flex;
-            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background:
+                radial-gradient(circle at center, rgba(255, 255, 255, 0.04) 0%, rgba(5, 5, 7, 0.96) 65%),
+                #050507;
+            opacity: 0;
+            transform: scale(0.94);
+            transition: opacity 0.6s ease, transform 0.6s ease;
         }
 
-        .track-title {
-            font-size: 16px;
-            font-weight: bold;
-            text-transform: uppercase;
+        #stage.active {
+            opacity: 1;
+            transform: scale(1);
         }
 
-        .track-artist {
-            font-size: 13px;
-            color: #b3b3b3;
+        .avatar-frame {
+            width: min(260px, 62vw);
+            height: min(260px, 62vw);
+            border-radius: 50%;
+            padding: 5px;
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.04));
+            box-shadow:
+                0 0 50px rgba(0, 0, 0, 0.95),
+                0 0 35px rgba(255, 255, 255, 0.07);
         }
 
-        .check-icon {
-            color: #1DB954;
-            font-weight: bold;
-        }
-
-        /* Çalınan şarkıyı vurgulama */
-        .active-track {
-            background-color: #333 !important;
-        }
-
-        .active-track .track-title {
-            color: #1DB954;
+        .avatar-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            display: block;
+            background-color: #0e0e12;
         }
     </style>
 </head>
 <body>
 
-<div class="player-card">
-    <div class="header">
-        <h1>MÜZİK LİSTESİ</h1>
-        <p id="status-text">Dinlemek için bir şarkıya tıkla</p>
+    <audio id="bg-music" src="background.mp3" loop preload="auto"></audio>
+
+    <div id="gate">
+        <button id="enter-btn" type="button" onclick="enterVoid()">İçeri gir</button>
     </div>
 
-    <audio id="main-player" controls></audio>
-
-    <div class="playlist">
-        <div class="track" onclick="playMusic('UYUYAMADIN DİMİ?.mp3', 'UYUYAMADIN DİMİ?', this)">
-            <div class="track-info">
-                <span class="track-title">UYUYAMADIN DİMİ (Official Video)</span>
-                <span class="track-artist">Poizi</span>
-            </div>
-            <span class="check-icon">✓</span>
+    <main id="stage">
+        <div class="avatar-frame">
+            <img src="void.jpg" alt="VOID">
         </div>
+    </main>
 
-        <div class="track" onclick="playMusic('PARE PARE.mp3', 'PARE PARE', this)">
-            <div class="track-info">
-                <span class="track-title">PARE PARE</span>
-                <span class="track-artist">Poizi</span>
-            </div>
-            <span class="check-icon">✓</span>
-        </div>
+    <script>
+        const bgMusic = document.getElementById('bg-music');
+        const gate = document.getElementById('gate');
+        const stage = document.getElementById('stage');
 
-        <div class="track" onclick="playMusic('ZATEN.mp3', 'ZATEN', this)">
-            <div class="track-info">
-                <span class="track-title">ZATEN</span>
-                <span class="track-artist">Poizi</span>
-            </div>
-            <span class="check-icon">✓</span>
-        </div>
+        function enterVoid() {
+            bgMusic.currentTime = 0;
+            bgMusic.loop = true;
+            bgMusic.volume = 0.7;
 
-        <div class="track" onclick="playMusic('ONCA YIL.mp3', 'ONCA YIL', this)">
-            <div class="track-info">
-                <span class="track-title">ONCA YIL</span>
-                <span class="track-artist">Poizi, Sillage</span>
-            </div>
-            <span class="check-icon">✓</span>
-        </div>
+            const playPromise = bgMusic.play();
+            if (playPromise !== undefined) {
+                playPromise.catch((err) => {
+                    console.warn("Müzik oynatılamadı:", err);
+                });
+            }
 
-        <div class="track" onclick="playMusic('BİR KEZ DAHA.mp3', 'BİR KEZ DAHA', this)">
-            <div class="track-info">
-                <span class="track-title">BİR KEZ DAHA</span>
-                <span class="track-artist">Poizi</span>
-            </div>
-            <span class="check-icon">✓</span>
-        </div>
-
-        <div class="track" onclick="playMusic('AKLIM ERMİYOR.mp3', 'AKLIM ERMİYOR', this)">
-            <div class="track-info">
-                <span class="track-title" style="color: #1DB954;">AKLIM ERMİYOR</span>
-                <span class="track-artist">Poizi</span>
-            </div>
-            <span class="check-icon">✓</span>
-        </div>
-    </div>
-</div>
-
-<script>
-    const player = document.getElementById('main-player');
-    const statusText = document.getElementById('status-text');
-
-    function playMusic(file, title, element) {
-        // Çalan şarkıyı değiştir
-        player.src = file;
-        player.play();
-
-        // Başlığı güncelle
-        statusText.innerText = "Şu an çalıyor: " + title;
-
-        // Seçili görsel efekti güncelle
-        const allTracks = document.querySelectorAll('.track');
-        allTracks.forEach(t => t.classList.remove('active-track'));
-        element.classList.add('active-track');
-    }
-</script>
-
+            gate.classList.add('hidden');
+            stage.classList.add('active');
+        }
+    </script>
 </body>
 </html>
